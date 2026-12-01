@@ -1,8 +1,8 @@
 <?php
-$host     = "127.0.0.1";
-$user     = "root";
-$password = "12345678";
-$database = "NusaLesCalistung_db";
+$host     = "";
+$user     = "";
+$password = "";
+$database = "";
 
 $koneksi = mysqli_connect($host, $user, $password, $database);
 
