@@ -11,7 +11,7 @@ if (isset($_POST['buat_akun'])) {
     $role         = $_POST['role'];
     $id_orang_tua = (int)($_POST['id_orang_tua'] ?? 0);
     $username     = mysqli_real_escape_string($koneksi, trim($_POST['username']));
-    $password     = $_POST['password'];
+    $password     = mysqli_real_escape_string($koneksi, trim($_POST['password']));
 
     if ($username === "" || strlen($password) < 6) {
         $pesan_error = "Username wajib diisi dan password minimal 6 karakter.";
@@ -22,10 +22,9 @@ if (isset($_POST['buat_akun'])) {
         if (mysqli_num_rows($cek_u) > 0) {
             $pesan_error = "Username '$username' sudah digunakan.";
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
             $role_aman = ($role === 'admin') ? 'admin' : 'orang_tua';
 
-            mysqli_query($koneksi, "INSERT INTO USERS (username, password_hash, role) VALUES ('$username', '$hash', '$role_aman')");
+            mysqli_query($koneksi, "INSERT INTO USERS (username, password, role) VALUES ('$username', '$password', '$role_aman')");
             $new_id = mysqli_insert_id($koneksi);
 
             if ($role_aman === 'orang_tua') {
@@ -41,7 +40,7 @@ if (isset($_POST['ubah_akun'])) {
     $id_user       = (int)$_POST['id_user'];
     $username      = mysqli_real_escape_string($koneksi, trim($_POST['username']));
     $nama_ortu     = mysqli_real_escape_string($koneksi, trim($_POST['nama_orang_tua'] ?? ''));
-    $password_baru = $_POST['password_baru'];
+    $password_baru = mysqli_real_escape_string($koneksi, trim($_POST['password_baru']));
 
     if ($username === "") {
         $pesan_error = "Username tidak boleh kosong.";
@@ -54,8 +53,7 @@ if (isset($_POST['ubah_akun'])) {
                 if (strlen($password_baru) < 6) {
                     $pesan_error = "Password baru minimal 6 karakter.";
                 } else {
-                    $hash = password_hash($password_baru, PASSWORD_DEFAULT);
-                    mysqli_query($koneksi, "UPDATE USERS SET username = '$username', password_hash = '$hash' WHERE id_user = $id_user");
+                    mysqli_query($koneksi, "UPDATE USERS SET username = '$username', password = '$password_baru' WHERE id_user = $id_user");
                 }
             } else {
                 mysqli_query($koneksi, "UPDATE USERS SET username = '$username' WHERE id_user = $id_user");
@@ -84,14 +82,12 @@ $q_akun = mysqli_query($koneksi, "SELECT u.id_user, u.username, u.role, ot.nama_
 
 $q_ortu_kosong = mysqli_query($koneksi, "SELECT id_orang_tua, nama_orang_tua, no_telepon FROM ORANG_TUA WHERE id_user IS NULL ORDER BY nama_orang_tua ASC");
 ?>
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <link rel="stylesheet" href="../style.css">
     <meta charset="UTF-8">
     <title>Manajemen Akun - Admin</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
     <?php include "menu.php"; ?>

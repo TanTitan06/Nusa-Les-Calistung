@@ -1,0 +1,182 @@
+/* =========================================================
+   MEMPHIS UI THEME - NUSA LES CALISTUNG (PURE NATIVE CSS)
+   ========================================================= */
+
+/* Latar Pola Bintik Geometris (Memphis Polka Pattern) */
+html {
+    background-color: #FFF6D6;
+    background-image: 
+        radial-gradient(#181818 1.3px, transparent 1.3px),
+        radial-gradient(#FF6B6B 1.3px, #FFF6D6 1.3px);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
+}
+
+/* Kontainer Utama Halaman */
+body {
+    font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #181818;
+    max-width: 1060px;
+    margin: 28px auto;
+    padding: 26px 32px;
+    background-color: #FFFFFF;
+    border: 3px solid #181818;
+    border-radius: 12px;
+    box-shadow: 8px 8px 0px #181818;
+}
+
+/* Tipografi & Judul Blok Warna */
+h1, h2 {
+    display: inline-block;
+    background-color: #FFD100;
+    color: #181818;
+    padding: 6px 14px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    border: 3px solid #181818;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #181818;
+}
+
+h3 {
+    color: #181818;
+    background-color: #E0FBF9;
+    border-left: 7px solid #00CEC9;
+    border-top: 2px solid #181818;
+    border-right: 2px solid #181818;
+    border-bottom: 2px solid #181818;
+    padding: 6px 12px;
+    margin-top: 18px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+}
+
+h4 {
+    color: #181818;
+    border-left: 6px solid #FF6B6B;
+    padding-left: 10px;
+    margin-top: 16px;
+    margin-bottom: 10px;
+}
+
+/* Garis Pemisah */
+hr {
+    border: 0;
+    border-top: 3px dashed #181818;
+    margin: 18px 0;
+}
+
+/* Tautan & Menu Navigasi */
+a {
+    color: #181818;
+    font-weight: bold;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #FF6B6B;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+
+a:hover {
+    background-color: #FFD100;
+    text-decoration: none;
+}
+
+/* Tabel Data & Form */
+table {
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    background-color: #FFFFFF;
+    border: 3px solid #181818;
+    box-shadow: 5px 5px 0px #181818;
+}
+
+th, td {
+    border: 2px solid #181818;
+    padding: 9px 12px;
+}
+
+th {
+    background-color: #4ECDC4;
+    color: #181818;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+}
+
+tr:nth-child(even) td {
+    background-color: #FFFDF2;
+}
+
+tr:hover td {
+    background-color: #FFF3BF;
+}
+
+/* Kode Referensi / Nomor Kuitansi */
+code {
+    background-color: #A29BFE;
+    color: #181818;
+    font-weight: bold;
+    padding: 2px 6px;
+    border: 1.5px solid #181818;
+    border-radius: 4px;
+}
+
+/* Input Form, Dropdown, & Textarea */
+input[type="text"],
+input[type="password"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    padding: 7px 10px;
+    border: 2px solid #181818;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    color: #181818;
+    font-family: inherit;
+    font-size: 14px;
+    box-shadow: 2px 2px 0px #181818;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    background-color: #FFF9DB;
+    box-shadow: 3px 3px 0px #FF6B6B;
+}
+
+input[type="radio"] {
+    accent-color: #FF6B6B;
+    transform: scale(1.15);
+}
+
+/* Tombol Interaktif (Efek Tekan Neobrutalist/Memphis) */
+button {
+    background-color: #FF6B6B;
+    color: #181818;
+    font-weight: bold;
+    border: 2px solid #181818;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 14px;
+    box-shadow: 3px 3px 0px #181818;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+button:hover {
+    background-color: #FFD100;
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #181818;
+}
+
+button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #181818;
+}

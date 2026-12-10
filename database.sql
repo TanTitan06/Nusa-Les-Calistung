@@ -1,6 +1,4 @@
-CREATE DATABASE IF NOT EXISTS NusaLesCalistung_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS NusaLesCalistung_db;
 
 USE NusaLesCalistung_db;
 
@@ -8,9 +6,9 @@ USE NusaLesCalistung_db;
 CREATE TABLE USERS (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     role ENUM('admin', 'orang_tua') NOT NULL
-) ENGINE=InnoDB;
+);
 
 -- 2. Tabel Orang Tua / Wali
 CREATE TABLE ORANG_TUA (
@@ -21,7 +19,7 @@ CREATE TABLE ORANG_TUA (
     CONSTRAINT fk_ortu_user
         FOREIGN KEY (id_user) REFERENCES USERS(id_user)
         ON UPDATE CASCADE ON DELETE SET NULL
-) ENGINE=InnoDB;
+);
 
 -- 3. Tabel Murid Aktif
 CREATE TABLE MURID (
@@ -33,7 +31,7 @@ CREATE TABLE MURID (
     CONSTRAINT fk_murid_ortu
         FOREIGN KEY (id_orang_tua) REFERENCES ORANG_TUA(id_orang_tua)
         ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+);
 
 -- 4. Tabel Jurnal Pembelajaran
 CREATE TABLE JURNAL_PEMBELAJARAN (
@@ -46,7 +44,7 @@ CREATE TABLE JURNAL_PEMBELAJARAN (
     CONSTRAINT fk_jurnal_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
         ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
+);
 
 -- 5. Tabel Kehadiran (Absensi Harian)
 CREATE TABLE KEHADIRAN (
@@ -57,7 +55,7 @@ CREATE TABLE KEHADIRAN (
     CONSTRAINT fk_kehadiran_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
         ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
+);
 
 -- 6. Tabel Pembayaran
 CREATE TABLE PEMBAYARAN (
@@ -71,7 +69,7 @@ CREATE TABLE PEMBAYARAN (
     CONSTRAINT fk_pembayaran_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
         ON UPDATE CASCADE ON DELETE CASCADE
-) ENGINE=InnoDB;
+);
 
 -- 7. Tabel Pra-Pendaftaran Online
 CREATE TABLE PENDAFTARAN_ONLINE (
@@ -83,7 +81,7 @@ CREATE TABLE PENDAFTARAN_ONLINE (
     nama_orang_tua VARCHAR(100) NOT NULL,
     no_telepon VARCHAR(20) NOT NULL,
     status_verifikasi ENUM('Menunggu', 'Diterima', 'Ditolak') NOT NULL DEFAULT 'Menunggu'
-) ENGINE=InnoDB;
+);
 
 -- 8. Tabel Pengaturan Profil Web Publik
 CREATE TABLE PENGATURAN_WEB (
@@ -96,7 +94,7 @@ CREATE TABLE PENGATURAN_WEB (
     link_gmaps VARCHAR(255) NOT NULL,
     rincian_program TEXT NOT NULL,
     rincian_biaya TEXT NOT NULL
-) ENGINE=InnoDB;
+);
 
 -- 9. Tabel Testimoni Orang Tua
 CREATE TABLE TESTIMONI (
@@ -105,14 +103,15 @@ CREATE TABLE TESTIMONI (
     isi_testimoni TEXT NOT NULL,
     status_tampil ENUM('Tampil', 'Sembunyikan') NOT NULL DEFAULT 'Tampil',
     tanggal_dibuat DATE NOT NULL
-) ENGINE=InnoDB;
+);
 
--- ================= DATA DUMMY AWAL (SEEDER) =================
--- Password default semua akun di bawah: password123
-INSERT INTO USERS (id_user, username, password_hash, role) VALUES
-(1, 'admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
-(2, 'ortu_lisa', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'orang_tua'),
-(3, 'ortu_trirubi', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'orang_tua');
+
+-- ================================================================================
+-- DATA AWAL
+INSERT INTO USERS (id_user, username, password, role) VALUES
+(1, 'admin', 'password123', 'admin'),
+(2, 'ortu_lisa', 'password123', 'orang_tua'),
+(3, 'ortu_trirubi', 'password123', 'orang_tua');
 
 INSERT INTO ORANG_TUA (id_orang_tua, id_user, nama_orang_tua, no_telepon) VALUES
 (1, 2, 'Lisa', '081234567890'),

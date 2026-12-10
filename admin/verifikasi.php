@@ -14,19 +14,28 @@ if (isset($_POST['proses_verifikasi'])) {
         $pendaftar = mysqli_fetch_assoc($q_cek);
 
         if ($aksi === 'Diterima') {
-            $nama_ortu  = mysqli_real_escape_string($koneksi, $pendaftar['nama_orang_tua']);
-            $no_telp    = mysqli_real_escape_string($koneksi, $pendaftar['no_telepon']);
-            $nama_murid = mysqli_real_escape_string($koneksi, $pendaftar['nama_calon_murid']);
+            $nama_ortu  = mysqli_real_escape_string($koneksi, trim($pendaftar['nama_orang_tua']));
+            $no_telp    = mysqli_real_escape_string($koneksi, trim($pendaftar['no_telepon']));
+            $nama_murid = mysqli_real_escape_string($koneksi, trim($pendaftar['nama_calon_murid']));
             $tgl_lahir  = mysqli_real_escape_string($koneksi, $pendaftar['tanggal_lahir']);
-            $alamat     = mysqli_real_escape_string($koneksi, $pendaftar['alamat_murid']);
+            $alamat     = mysqli_real_escape_string($koneksi, trim($pendaftar['alamat_murid']));
 
-            mysqli_query($koneksi, "INSERT INTO ORANG_TUA (id_user, nama_orang_tua, no_telepon) VALUES (NULL, '$nama_ortu', '$no_telp')");
-            $id_ortu_baru = mysqli_insert_id($koneksi);
+            // Cek apakah orang tua sudah terdaftar sebelumnya (untuk kasus mendaftarkan anak ke-2, dst.)
+            $q_ortu_ada = mysqli_query($koneksi, "SELECT id_orang_tua FROM ORANG_TUA WHERE no_telepon = '$no_telp' OR nama_orang_tua = '$nama_ortu' LIMIT 1");
 
-            mysqli_query($koneksi, "INSERT INTO MURID (id_orang_tua, nama_murid, tanggal_lahir, alamat_murid) VALUES ($id_ortu_baru, '$nama_murid', '$tgl_lahir', '$alamat')");
+            if (mysqli_num_rows($q_ortu_ada) > 0) {
+                $id_ortu = (int)mysqli_fetch_assoc($q_ortu_ada)['id_orang_tua'];
+                $ket_ortu = " dan digabungkan ke akun orang tua yang sudah ada";
+            } else {
+                mysqli_query($koneksi, "INSERT INTO ORANG_TUA (id_user, nama_orang_tua, no_telepon) VALUES (NULL, '$nama_ortu', '$no_telp')");
+                $id_ortu = mysqli_insert_id($koneksi);
+                $ket_ortu = "";
+            }
+
+            mysqli_query($koneksi, "INSERT INTO MURID (id_orang_tua, nama_murid, tanggal_lahir, alamat_murid) VALUES ($id_ortu, '$nama_murid', '$tgl_lahir', '$alamat')");
             mysqli_query($koneksi, "UPDATE PENDAFTARAN_ONLINE SET status_verifikasi = 'Diterima' WHERE id_daftar = $id_daftar");
 
-            $pesan = "Pendaftar atas nama {$pendaftar['nama_calon_murid']} berhasil DITERIMA dan masuk ke daftar murid.";
+            $pesan = "Pendaftar atas nama {$pendaftar['nama_calon_murid']} berhasil DITERIMA" . $ket_ortu . ".";
         } elseif ($aksi === 'Ditolak') {
             mysqli_query($koneksi, "UPDATE PENDAFTARAN_ONLINE SET status_verifikasi = 'Ditolak' WHERE id_daftar = $id_daftar");
             $pesan = "Pendaftaran telah DITOLAK.";
@@ -39,9 +48,9 @@ $q_list = mysqli_query($koneksi, "SELECT * FROM PENDAFTARAN_ONLINE ORDER BY FIEL
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <link rel="stylesheet" href="../style.css">
     <meta charset="UTF-8">
     <title>Verifikasi Pendaftaran - Admin</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
     <?php include "menu.php"; ?>

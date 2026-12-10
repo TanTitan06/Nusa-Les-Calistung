@@ -3,31 +3,42 @@ include "../koneksi.php";
 include "../cek_login.php";
 wajib_login('admin');
 
-$pesan = "";
+$pesan       = "";
+$pesan_error = "";
 
-// Tambah Murid & Orang Tua
+// Tambah Murid (bisa pilih orang tua lama atau buat orang tua baru)
 if (isset($_POST['tambah_murid'])) {
-    $nama_murid = mysqli_real_escape_string($koneksi, trim($_POST['nama_murid']));
-    $tgl_lahir  = mysqli_real_escape_string($koneksi, trim($_POST['tanggal_lahir']));
-    $alamat     = mysqli_real_escape_string($koneksi, trim($_POST['alamat_murid']));
-    $nama_ortu  = mysqli_real_escape_string($koneksi, trim($_POST['nama_orang_tua']));
-    $no_telp    = mysqli_real_escape_string($koneksi, trim($_POST['no_telepon']));
-    $username   = mysqli_real_escape_string($koneksi, trim($_POST['username_ortu']));
-    $password   = $_POST['password_ortu'];
+    $nama_murid   = mysqli_real_escape_string($koneksi, trim($_POST['nama_murid']));
+    $tgl_lahir    = mysqli_real_escape_string($koneksi, trim($_POST['tanggal_lahir']));
+    $alamat       = mysqli_real_escape_string($koneksi, trim($_POST['alamat_murid']));
+    $id_ortu_lama = (int)($_POST['id_ortu_lama'] ?? 0);
 
-    $id_user_sql = "NULL";
-    if ($username !== "" && $password !== "") {
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        if (mysqli_query($koneksi, "INSERT INTO USERS (username, password_hash, role) VALUES ('$username', '$hash', 'orang_tua')")) {
-            $id_user_sql = mysqli_insert_id($koneksi);
+    if ($id_ortu_lama > 0) {
+        mysqli_query($koneksi, "INSERT INTO MURID (id_orang_tua, nama_murid, tanggal_lahir, alamat_murid) VALUES ($id_ortu_lama, '$nama_murid', '$tgl_lahir', '$alamat')");
+        $pesan = "Data anak baru berhasil ditambahkan ke orang tua yang dipilih.";
+    } else {
+        $nama_ortu = mysqli_real_escape_string($koneksi, trim($_POST['nama_orang_tua']));
+        $no_telp   = mysqli_real_escape_string($koneksi, trim($_POST['no_telepon']));
+        $username  = mysqli_real_escape_string($koneksi, trim($_POST['username_ortu']));
+        $password  = mysqli_real_escape_string($koneksi, trim($_POST['password_ortu']));
+
+        if ($nama_ortu === "" || $no_telp === "") {
+            $pesan_error = "Jika tidak memilih orang tua lama, Nama dan No. Telepon orang tua baru wajib diisi!";
+        } else {
+            $id_user_sql = "NULL";
+            if ($username !== "" && $password !== "") {
+                if (mysqli_query($koneksi, "INSERT INTO USERS (username, password, role) VALUES ('$username', '$password', 'orang_tua')")) {
+                    $id_user_sql = mysqli_insert_id($koneksi);
+                }
+            }
+
+            mysqli_query($koneksi, "INSERT INTO ORANG_TUA (id_user, nama_orang_tua, no_telepon) VALUES ($id_user_sql, '$nama_ortu', '$no_telp')");
+            $id_ortu = mysqli_insert_id($koneksi);
+
+            mysqli_query($koneksi, "INSERT INTO MURID (id_orang_tua, nama_murid, tanggal_lahir, alamat_murid) VALUES ($id_ortu, '$nama_murid', '$tgl_lahir', '$alamat')");
+            $pesan = "Data murid dan orang tua baru berhasil ditambahkan.";
         }
     }
-
-    mysqli_query($koneksi, "INSERT INTO ORANG_TUA (id_user, nama_orang_tua, no_telepon) VALUES ($id_user_sql, '$nama_ortu', '$no_telp')");
-    $id_ortu = mysqli_insert_id($koneksi);
-
-    mysqli_query($koneksi, "INSERT INTO MURID (id_orang_tua, nama_murid, tanggal_lahir, alamat_murid) VALUES ($id_ortu, '$nama_murid', '$tgl_lahir', '$alamat')");
-    $pesan = "Data murid dan orang tua baru berhasil ditambahkan.";
 }
 
 // Hapus Murid
@@ -48,18 +59,20 @@ if (isset($_GET['pesan']) && $_GET['pesan'] === 'dihapus') {
 $cari = mysqli_real_escape_string($koneksi, trim($_GET['cari'] ?? ''));
 $where = ($cari !== '') ? "WHERE m.nama_murid LIKE '%$cari%' OR ot.nama_orang_tua LIKE '%$cari%'" : "";
 
+$q_ortu_opt = mysqli_query($koneksi, "SELECT id_orang_tua, nama_orang_tua, no_telepon FROM ORANG_TUA ORDER BY nama_orang_tua ASC");
+
 $q_murid = mysqli_query($koneksi, "SELECT m.*, ot.nama_orang_tua, ot.no_telepon, u.username
     FROM MURID m
     JOIN ORANG_TUA ot ON m.id_orang_tua = ot.id_orang_tua
     LEFT JOIN USERS u ON ot.id_user = u.id_user
-    $where ORDER BY m.nama_murid ASC");
+    $where ORDER BY ot.nama_orang_tua ASC, m.nama_murid ASC");
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <link rel="stylesheet" href="../style.css">
     <meta charset="UTF-8">
     <title>Data Murid & Orang Tua - Admin</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
     <?php include "menu.php"; ?>
@@ -68,25 +81,42 @@ $q_murid = mysqli_query($koneksi, "SELECT m.*, ot.nama_orang_tua, ot.no_telepon,
     <?php if ($pesan !== "") : ?>
         <p style="color: green;"><strong><?= htmlspecialchars($pesan); ?></strong></p>
     <?php endif; ?>
+    <?php if ($pesan_error !== "") : ?>
+        <p style="color: red;"><strong><?= htmlspecialchars($pesan_error); ?></strong></p>
+    <?php endif; ?>
 
-    <h4>Tambah Murid & Orang Tua Baru</h4>
+    <h4>Tambah Murid Baru</h4>
     <form method="POST" action="">
-        <table border="1" cellpadding="6" cellspacing="0">
+        <table border="1" cellpadding="6" cellspacing="0" width="100%">
             <tr>
-                <td>Nama Murid</td>
-                <td><input type="text" name="nama_murid" required></td>
-                <td>Nama Orang Tua</td>
-                <td><input type="text" name="nama_orang_tua" required></td>
+                <td width="18%">Nama Murid</td>
+                <td width="32%"><input type="text" name="nama_murid" required></td>
+                <td width="22%">Pilih Orang Tua Lama<br><small>(Jika mendaftarkan anak ke-2)</small></td>
+                <td width="28%">
+                    <select name="id_ortu_lama">
+                        <option value="0">-- Buat Data Orang Tua Baru --</option>
+                        <?php while ($ot = mysqli_fetch_assoc($q_ortu_opt)) : ?>
+                            <option value="<?= $ot['id_orang_tua']; ?>">
+                                <?= htmlspecialchars($ot['nama_orang_tua']); ?> (<?= htmlspecialchars($ot['no_telepon']); ?>)
+                            </option>
+                        <?php endwhile; ?>
+                    </select>
+                </td>
             </tr>
             <tr>
                 <td>Tanggal Lahir</td>
                 <td><input type="date" name="tanggal_lahir" required></td>
-                <td>No. Telepon / WA</td>
-                <td><input type="text" name="no_telepon" required></td>
+                <td>Nama Orang Tua Baru</td>
+                <td><input type="text" name="nama_orang_tua" placeholder="Isi jika orang tua baru"></td>
             </tr>
             <tr>
                 <td>Alamat Murid</td>
                 <td><input type="text" name="alamat_murid" required></td>
+                <td>No. Telepon / WA Baru</td>
+                <td><input type="text" name="no_telepon" placeholder="Isi jika orang tua baru"></td>
+            </tr>
+            <tr>
+                <td colspan="2"></td>
                 <td>Username Ortu (Opsional)</td>
                 <td><input type="text" name="username_ortu" placeholder="Kosongkan jika belum ada"></td>
             </tr>

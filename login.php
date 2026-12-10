@@ -2,7 +2,6 @@
 session_start();
 include "koneksi.php";
 
-// Jika sudah login, langsung arahkan ke dashboard masing-masing
 if (isset($_SESSION['role'])) {
     if ($_SESSION['role'] === 'admin') {
         header("Location: admin/index.php");
@@ -24,8 +23,7 @@ if (isset($_POST['login'])) {
     if (mysqli_num_rows($query) === 1) {
         $data = mysqli_fetch_assoc($query);
 
-        // Cek password terenkripsi maupun teks biasa
-        if (password_verify($password, $data['password_hash']) || $password === $data['password_hash']) {
+        if ($password === $data['password']) {
             $_SESSION['id_user']  = $data['id_user'];
             $_SESSION['username'] = $data['username'];
             $_SESSION['role']     = $data['role'];
@@ -48,9 +46,9 @@ if (isset($_POST['login'])) {
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <link rel="stylesheet" href="style.css">
     <meta charset="UTF-8">
     <title>Login - Nusa Les Calistung</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <h2>Login Portal Nusa Les Calistung</h2>

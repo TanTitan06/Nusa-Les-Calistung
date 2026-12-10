@@ -47,6 +47,8 @@ if (isset($_GET['pesan']) && $_GET['pesan'] === 'status_diubah') {
 $info = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM PENGATURAN_WEB LIMIT 1"));
 $q_testi = mysqli_query($koneksi, "SELECT * FROM TESTIMONI ORDER BY id_testimoni DESC");
 ?>
+
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
