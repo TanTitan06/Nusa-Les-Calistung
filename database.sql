@@ -1,4 +1,6 @@
-CREATE DATABASE IF NOT EXISTS NusaLesCalistung_db;
+CREATE DATABASE IF NOT EXISTS NusaLesCalistung_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 
 USE NusaLesCalistung_db;
 
@@ -16,6 +18,7 @@ CREATE TABLE ORANG_TUA (
     id_user INT NULL UNIQUE,
     nama_orang_tua VARCHAR(100) NOT NULL,
     no_telepon VARCHAR(20) NOT NULL,
+    CONSTRAINT uq_ortu_telepon UNIQUE (no_telepon),
     CONSTRAINT fk_ortu_user
         FOREIGN KEY (id_user) REFERENCES USERS(id_user)
         ON UPDATE CASCADE ON DELETE SET NULL
@@ -38,12 +41,13 @@ CREATE TABLE JURNAL_PEMBELAJARAN (
     id_jurnal INT AUTO_INCREMENT PRIMARY KEY,
     id_murid INT NOT NULL,
     tanggal DATE NOT NULL,
-    jilid VARCHAR(30) NOT NULL,
+    jilid ENUM('Jilid 1', 'Jilid 2', 'Jilid 3', 'Jilid 4', 'Jilid 5', 'Jilid 6', 'Jilid 7', 'Mengaji') NOT NULL,
     halaman INT NOT NULL,
     catatan_pengajar TEXT NULL,
+    CONSTRAINT chk_jurnal_halaman CHECK (halaman > 0),
     CONSTRAINT fk_jurnal_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
-        ON UPDATE CASCADE ON DELETE CASCADE
+        ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 -- 5. Tabel Kehadiran (Absensi Harian)
@@ -52,9 +56,10 @@ CREATE TABLE KEHADIRAN (
     id_murid INT NOT NULL,
     tanggal_pertemuan DATE NOT NULL,
     status_kehadiran ENUM('Hadir', 'Tidak Hadir') NOT NULL,
+    CONSTRAINT uq_kehadiran_murid_tanggal UNIQUE (id_murid, tanggal_pertemuan),
     CONSTRAINT fk_kehadiran_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
-        ON UPDATE CASCADE ON DELETE CASCADE
+        ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 -- 6. Tabel Pembayaran
@@ -63,12 +68,13 @@ CREATE TABLE PEMBAYARAN (
     id_murid INT NOT NULL,
     no_kuitansi VARCHAR(30) NOT NULL UNIQUE,
     tanggal DATE NOT NULL,
-    jenis_pembayaran VARCHAR(50) NOT NULL,
+    jenis_pembayaran ENUM('Bulanan', 'Pendaftaran', 'Perlengkapan Buku') NOT NULL,
     jumlah DECIMAL(12, 2) NOT NULL,
     status_pembayaran ENUM('Lunas', 'Belum Lunas') NOT NULL DEFAULT 'Lunas',
+    CONSTRAINT chk_pembayaran_jumlah CHECK (jumlah > 0),
     CONSTRAINT fk_pembayaran_murid
         FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
-        ON UPDATE CASCADE ON DELETE CASCADE
+        ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 -- 7. Tabel Pra-Pendaftaran Online
@@ -80,7 +86,11 @@ CREATE TABLE PENDAFTARAN_ONLINE (
     alamat_murid TEXT NOT NULL,
     nama_orang_tua VARCHAR(100) NOT NULL,
     no_telepon VARCHAR(20) NOT NULL,
-    status_verifikasi ENUM('Menunggu', 'Diterima', 'Ditolak') NOT NULL DEFAULT 'Menunggu'
+    status_verifikasi ENUM('Menunggu', 'Diterima', 'Ditolak') NOT NULL DEFAULT 'Menunggu',
+    id_murid INT NULL,
+    CONSTRAINT fk_daftar_murid
+        FOREIGN KEY (id_murid) REFERENCES MURID(id_murid)
+        ON UPDATE CASCADE ON DELETE SET NULL
 );
 
 -- 8. Tabel Pengaturan Profil Web Publik
@@ -107,11 +117,11 @@ CREATE TABLE TESTIMONI (
 
 
 -- ================================================================================
--- DATA AWAL
+-- DATA AWAL (Password default semua akun contoh: password123)
 INSERT INTO USERS (id_user, username, password, role) VALUES
-(1, 'admin', 'password123', 'admin'),
-(2, 'ortu_lisa', 'password123', 'orang_tua'),
-(3, 'ortu_trirubi', 'password123', 'orang_tua');
+(1, 'admin', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'admin'),
+(2, 'ortu_lisa', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'orang_tua'),
+(3, 'ortu_trirubi', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'orang_tua');
 
 INSERT INTO ORANG_TUA (id_orang_tua, id_user, nama_orang_tua, no_telepon) VALUES
 (1, 2, 'Lisa', '081234567890'),
@@ -136,8 +146,8 @@ INSERT INTO PEMBAYARAN (id_murid, no_kuitansi, tanggal, jenis_pembayaran, jumlah
 (1, 'INV-20261101-001', '2026-11-01', 'Bulanan', 100000.00, 'Lunas'),
 (2, 'INV-20261102-002', '2026-11-02', 'Bulanan', 100000.00, 'Lunas');
 
-INSERT INTO PENDAFTARAN_ONLINE (tanggal_daftar, nama_calon_murid, tanggal_lahir, alamat_murid, nama_orang_tua, no_telepon, status_verifikasi) VALUES
-('2026-11-25', 'Bima Sakti', '2019-08-10', 'Jl. Melati No. 12', 'Hendra Wijaya', '081299887766', 'Menunggu');
+INSERT INTO PENDAFTARAN_ONLINE (tanggal_daftar, nama_calon_murid, tanggal_lahir, alamat_murid, nama_orang_tua, no_telepon, status_verifikasi, id_murid) VALUES
+('2026-11-25', 'Bima Sakti', '2019-08-10', 'Jl. Melati No. 12', 'Hendra Wijaya', '081299887766', 'Menunggu', NULL);
 
 INSERT INTO PENGATURAN_WEB VALUES (
     1,
@@ -153,3 +163,14 @@ INSERT INTO PENGATURAN_WEB VALUES (
 
 INSERT INTO TESTIMONI (nama_orang_tua, isi_testimoni, status_tampil, tanggal_dibuat) VALUES
 ('Ibu Lisa', 'Alhamdulillah anak saya sekarang sudah lancar membaca sebelum masuk SD.', 'Tampil', '2026-11-20');
+
+
+-- ================================================================================
+-- DCL: Akun khusus aplikasi (Non-Root, prinsip hak akses minimum)
+CREATE USER IF NOT EXISTS 'nusa_app'@'localhost' IDENTIFIED BY 'NusaCalistung#2026';
+CREATE USER IF NOT EXISTS 'nusa_app'@'127.0.0.1' IDENTIFIED BY 'NusaCalistung#2026';
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON NusaLesCalistung_db.* TO 'nusa_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON NusaLesCalistung_db.* TO 'nusa_app'@'127.0.0.1';
+
+FLUSH PRIVILEGES;

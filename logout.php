@@ -1,8 +1,3 @@
 <?php
-session_start();
-session_unset();
-session_destroy();
-
-header("Location: login.php?pesan=logout");
-exit;
-?>
+require_once __DIR__ . '/app/bootstrap.php';
+(new AuthController())->logout();
