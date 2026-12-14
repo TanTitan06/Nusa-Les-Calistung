@@ -204,8 +204,11 @@ class MuridModel extends BaseModel
         if ($namaOrtu === '' || $noTelp === '') {
             throw new ValidationException('Nama dan nomor telepon orang tua baru wajib diisi.');
         }
-        if (($username !== '' || $password !== '') && ($username === '' || strlen($password) < 6)) {
-            throw new ValidationException('Jika membuat akun ortu, username wajib diisi dan password minimal 6 karakter.');
+        if ($username !== '' || $password !== '') {
+            if ($username === '') {
+                throw new ValidationException('Jika membuat akun ortu, username wajib diisi.');
+            }
+            ViewHelper::validasiPassword($password);
         }
 
         $this->jalankanTransaksi(function () use ($namaMurid, $tglLahir, $alamat, $namaOrtu, $noTelp, $username, $password): void {
@@ -218,8 +221,7 @@ class MuridModel extends BaseModel
                 if ($this->fetchOnePrepared('SELECT id_user FROM USERS WHERE username = ? LIMIT 1', 's', [$username]) !== null) {
                     throw new ValidationException("Username '$username' sudah digunakan.");
                 }
-                $hash = password_hash($password, PASSWORD_BCRYPT);
-                $this->executePrepared("INSERT INTO USERS (username, password, role) VALUES (?, ?, 'orang_tua')", 'ss', [$username, $hash]);
+                $this->executePrepared("INSERT INTO USERS (username, password, role) VALUES (?, ?, 'orang_tua')", 'ss', [$username, $password]);
                 $idUser = (int)$this->db->insert_id;
             }
 

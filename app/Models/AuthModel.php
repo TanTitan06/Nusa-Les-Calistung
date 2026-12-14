@@ -17,7 +17,7 @@ class AuthModel extends BaseModel
         if ($data === null) {
             throw new ValidationException('Username tidak ditemukan!');
         }
-        if (!password_verify($password, (string)$data['password'])) {
+        if ($password !== (string)$data['password']) {
             throw new ValidationException('Password salah!');
         }
 
@@ -43,9 +43,10 @@ class AuthModel extends BaseModel
     public function buatAkun(string $username, string $password, string $role, int $idOrangTua = 0): int
     {
         $username = trim($username);
-        if ($username === '' || strlen($password) < 6) {
-            throw new ValidationException('Username wajib diisi dan password minimal 6 karakter.');
+        if ($username === '') {
+            throw new ValidationException('Username wajib diisi.');
         }
+        ViewHelper::validasiPassword($password);
         if ($role !== 'admin' && $role !== 'orang_tua') {
             throw new ValidationException('Peran akun tidak valid.');
         }
@@ -58,8 +59,7 @@ class AuthModel extends BaseModel
                 throw new ValidationException("Username '$username' sudah digunakan.");
             }
 
-            $hash = password_hash($password, PASSWORD_BCRYPT);
-            $this->executePrepared('INSERT INTO USERS (username, password, role) VALUES (?, ?, ?)', 'sss', [$username, $hash, $role]);
+            $this->executePrepared('INSERT INTO USERS (username, password, role) VALUES (?, ?, ?)', 'sss', [$username, $password, $role]);
             $newId = (int)$this->db->insert_id;
 
             if ($role === 'orang_tua') {

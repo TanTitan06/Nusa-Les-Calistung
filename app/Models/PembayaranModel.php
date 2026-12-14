@@ -20,7 +20,7 @@ class PembayaranModel extends BaseModel
             if ($this->fetchOnePrepared('SELECT id_murid FROM MURID WHERE id_murid = ? LIMIT 1', 'i', [$idMurid]) === null) {
                 throw new ValidationException('Murid tidak ditemukan.');
             }
-            $prefix = 'INV-' . date('Ymd') . '-';
+            $prefix = 'KWT-' . date('Ymd') . '-';
             $noKuitansi = $prefix . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
             for ($i = 0; $i < 10; $i++) {
                 $kandidat = $prefix . random_int(100, 999);

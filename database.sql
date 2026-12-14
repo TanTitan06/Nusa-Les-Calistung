@@ -93,35 +93,12 @@ CREATE TABLE PENDAFTARAN_ONLINE (
         ON UPDATE CASCADE ON DELETE SET NULL
 );
 
--- 8. Tabel Pengaturan Profil Web Publik
-CREATE TABLE PENGATURAN_WEB (
-    id_pengaturan INT PRIMARY KEY,
-    nama_bimbel VARCHAR(100) NOT NULL,
-    profil_singkat TEXT NOT NULL,
-    no_whatsapp VARCHAR(20) NOT NULL,
-    jadwal_belajar VARCHAR(150) NOT NULL,
-    lokasi_alamat TEXT NOT NULL,
-    link_gmaps VARCHAR(255) NOT NULL,
-    rincian_program TEXT NOT NULL,
-    rincian_biaya TEXT NOT NULL
-);
-
--- 9. Tabel Testimoni Orang Tua
-CREATE TABLE TESTIMONI (
-    id_testimoni INT AUTO_INCREMENT PRIMARY KEY,
-    nama_orang_tua VARCHAR(100) NOT NULL,
-    isi_testimoni TEXT NOT NULL,
-    status_tampil ENUM('Tampil', 'Sembunyikan') NOT NULL DEFAULT 'Tampil',
-    tanggal_dibuat DATE NOT NULL
-);
-
-
 -- ================================================================================
--- DATA AWAL (Password default semua akun contoh: password123)
+-- DATA AWAL (Password default semua akun contoh: Password@123)
 INSERT INTO USERS (id_user, username, password, role) VALUES
-(1, 'admin', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'admin'),
-(2, 'ortu_lisa', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'orang_tua'),
-(3, 'ortu_trirubi', '$2y$12$OI84aGfjM8Hlp3/yPaztcO3urXYT0xC5bac3DthawEhmzk997dQwu', 'orang_tua');
+(1, 'admin', 'Password@123', 'admin'),
+(2, 'ortu_lisa', 'Password@123', 'orang_tua'),
+(3, 'ortu_trirubi', 'Password@123', 'orang_tua');
 
 INSERT INTO ORANG_TUA (id_orang_tua, id_user, nama_orang_tua, no_telepon) VALUES
 (1, 2, 'Lisa', '081234567890'),
@@ -143,26 +120,11 @@ INSERT INTO KEHADIRAN (id_murid, tanggal_pertemuan, status_kehadiran) VALUES
 (3, '2026-11-24', 'Tidak Hadir');
 
 INSERT INTO PEMBAYARAN (id_murid, no_kuitansi, tanggal, jenis_pembayaran, jumlah, status_pembayaran) VALUES
-(1, 'INV-20261101-001', '2026-11-01', 'Bulanan', 100000.00, 'Lunas'),
-(2, 'INV-20261102-002', '2026-11-02', 'Bulanan', 100000.00, 'Lunas');
+(1, 'KWT-20261101-001', '2026-11-01', 'Bulanan', 100000.00, 'Lunas'),
+(2, 'KWT-20261102-002', '2026-11-02', 'Bulanan', 100000.00, 'Lunas');
 
 INSERT INTO PENDAFTARAN_ONLINE (tanggal_daftar, nama_calon_murid, tanggal_lahir, alamat_murid, nama_orang_tua, no_telepon, status_verifikasi, id_murid) VALUES
 ('2026-11-25', 'Bima Sakti', '2019-08-10', 'Jl. Melati No. 12', 'Hendra Wijaya', '081299887766', 'Menunggu', NULL);
-
-INSERT INTO PENGATURAN_WEB VALUES (
-    1,
-    'Nusa Les Calistung',
-    'Bimbingan belajar membaca, menulis, berhitung (calistung), dan mengaji yang telah berpengalaman lebih dari 12 tahun di Sangatta Selatan.',
-    '6281234567890',
-    'Selasa, Rabu, dan Kamis | Pukul 15.00 - 17.00 WITA',
-    'Sangatta Selatan, Kutai Timur',
-    'https://maps.google.com',
-    'Calistung (Buku Membaca Edisi 1-4 & Buku Menulis Edisi 1-2) serta Bimbingan Mengaji',
-    'Biaya Pendaftaran: Rp 150.000 | Iuran Bulanan: Rp 100.000 | Perlengkapan Buku & Alat Tulis: Rp 50.000'
-);
-
-INSERT INTO TESTIMONI (nama_orang_tua, isi_testimoni, status_tampil, tanggal_dibuat) VALUES
-('Ibu Lisa', 'Alhamdulillah anak saya sekarang sudah lancar membaca sebelum masuk SD.', 'Tampil', '2026-11-20');
 
 
 -- ================================================================================

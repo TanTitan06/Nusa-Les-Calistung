@@ -30,6 +30,18 @@ class ViewHelper
         return $tanggal;
     }
 
+    public static function validasiPassword(string $password): void
+    {
+        if (
+            strlen($password) < 8
+            || !preg_match('/[a-z]/', $password)
+            || !preg_match('/[A-Z]/', $password)
+            || !preg_match('/[^a-zA-Z0-9]/', $password)
+        ) {
+            throw new ValidationException('Password minimal 8 karakter serta harus mengandung huruf kecil, huruf besar, dan simbol unik.');
+        }
+    }
+
     public static function logError(Throwable $e): void
     {
         error_log(sprintf(

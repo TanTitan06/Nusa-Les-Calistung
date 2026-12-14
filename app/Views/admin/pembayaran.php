@@ -42,7 +42,7 @@
                     </select>
                 </td>
                 <td>Nominal (Rp)</td>
-                <td><input type="number" name="jumlah" min="1" step="1000" value="100000" required></td>
+                <td><input type="number" name="jumlah" min="1" step="1" value="100000" required></td>
             </tr>
             <tr>
                 <td>Status Pembayaran</td>
