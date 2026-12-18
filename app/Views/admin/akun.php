@@ -46,7 +46,7 @@
                 <td><input type="text" name="username" required></td>
             </tr>
             <tr>
-                <td>Password (Min. 6 Karakter)</td>
+                <td>Password (Min. 8 Karakter)</td>
                 <td><input type="password" name="password" required></td>
             </tr>
             <tr>
